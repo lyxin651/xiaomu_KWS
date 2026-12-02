@@ -14,6 +14,15 @@ kws_dataset/
 kws_dataset_1016_5/
 gtcrn_enhanced/
 
+# AGC / TIGER 实验：音频、模型、第三方源码不入库
+data/
+models/
+third_party/
+kws_agc_eval/bin/
+*.safetensors
+*.pt
+*.log
+
 # 但第四阶段的结果目录按数据集命名，需要入库
 !kws_enhancer_comparison/results/kws_dataset/
 !kws_enhancer_comparison/results/kws_dataset_1016_5/

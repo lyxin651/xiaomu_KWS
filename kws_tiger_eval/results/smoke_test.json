@@ -1,0 +1,160 @@
+{
+  "dataset": "kws_dataset",
+  "ids": [
+    0,
+    25,
+    121
+  ],
+  "models": {
+    "tiger_small": {
+      "model_info": {
+        "n_params": 821932,
+        "n_params_million": 0.8219,
+        "sample_rate": 16000,
+        "win": 640,
+        "stride": 160,
+        "num_sources": 2,
+        "receptive_context_sec": null,
+        "causal": false
+      },
+      "load_seconds": 5.1,
+      "samples": [
+        {
+          "sample_id": 0,
+          "label": 1,
+          "stem": "tiger_small_0",
+          "n_samples_in": 48000,
+          "n_samples_out": 48000,
+          "length_match": 1,
+          "num_sources": 2,
+          "latency_ms": 995.13,
+          "rtf": 0.3317,
+          "rms_in_dbfs": -51.08,
+          "peak_in_dbfs": -35.63,
+          "spk1_rms_dbfs": -54.99,
+          "spk1_peak_dbfs": -40.15,
+          "spk1_clip_ratio": 0.0,
+          "spk2_rms_dbfs": -54.59,
+          "spk2_peak_dbfs": -38.65,
+          "spk2_clip_ratio": 0.0,
+          "recon_err_db": -128.45,
+          "sort": [
+            {
+              "input": "raw",
+              "triggered": 0,
+              "num_triggers": 0,
+              "first_ms": "",
+              "frame_score_max": 0.061795
+            },
+            {
+              "input": "spk1",
+              "triggered": 0,
+              "num_triggers": 0,
+              "first_ms": "",
+              "frame_score_max": 0.025167
+            },
+            {
+              "input": "spk2",
+              "triggered": 1,
+              "num_triggers": 1,
+              "first_ms": 1950.0,
+              "frame_score_max": 0.971839
+            }
+          ],
+          "or_triggered": 1,
+          "keyword_survives": 1
+        },
+        {
+          "sample_id": 25,
+          "label": 1,
+          "stem": "tiger_small_25",
+          "n_samples_in": 48000,
+          "n_samples_out": 48000,
+          "length_match": 1,
+          "num_sources": 2,
+          "latency_ms": 910.86,
+          "rtf": 0.3036,
+          "rms_in_dbfs": -53.45,
+          "peak_in_dbfs": -40.02,
+          "spk1_rms_dbfs": -56.82,
+          "spk1_peak_dbfs": -41.57,
+          "spk1_clip_ratio": 0.0,
+          "spk2_rms_dbfs": -59.99,
+          "spk2_peak_dbfs": -44.95,
+          "spk2_clip_ratio": 0.0,
+          "recon_err_db": -126.3,
+          "sort": [
+            {
+              "input": "raw",
+              "triggered": 1,
+              "num_triggers": 1,
+              "first_ms": 1900.0,
+              "frame_score_max": 0.966956
+            },
+            {
+              "input": "spk1",
+              "triggered": 0,
+              "num_triggers": 0,
+              "first_ms": "",
+              "frame_score_max": 0.025019
+            },
+            {
+              "input": "spk2",
+              "triggered": 0,
+              "num_triggers": 0,
+              "first_ms": "",
+              "frame_score_max": 0.327487
+            }
+          ],
+          "or_triggered": 0,
+          "keyword_survives": 0
+        },
+        {
+          "sample_id": 121,
+          "label": 1,
+          "stem": "tiger_small_121",
+          "n_samples_in": 48000,
+          "n_samples_out": 48000,
+          "length_match": 1,
+          "num_sources": 2,
+          "latency_ms": 1025.7,
+          "rtf": 0.3419,
+          "rms_in_dbfs": -48.17,
+          "peak_in_dbfs": -29.84,
+          "spk1_rms_dbfs": -52.44,
+          "spk1_peak_dbfs": -29.62,
+          "spk1_clip_ratio": 0.0,
+          "spk2_rms_dbfs": -51.99,
+          "spk2_peak_dbfs": -34.73,
+          "spk2_clip_ratio": 0.0,
+          "recon_err_db": -130.96,
+          "sort": [
+            {
+              "input": "raw",
+              "triggered": 1,
+              "num_triggers": 1,
+              "first_ms": 1940.0,
+              "frame_score_max": 0.971131
+            },
+            {
+              "input": "spk1",
+              "triggered": 0,
+              "num_triggers": 0,
+              "first_ms": "",
+              "frame_score_max": 0.024876
+            },
+            {
+              "input": "spk2",
+              "triggered": 1,
+              "num_triggers": 1,
+              "first_ms": 1900.0,
+              "frame_score_max": 0.97573
+            }
+          ],
+          "or_triggered": 1,
+          "keyword_survives": 1
+        }
+      ]
+    }
+  }
+}

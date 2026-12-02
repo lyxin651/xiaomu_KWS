@@ -1,0 +1,155 @@
+{
+  "experiment": "AGC -> KWS",
+  "note": "所有路径相对仓库根目录；服务器上仓库根为 /home/leiyuxin/code/gongniu",
+  "sample_rate": 16000,
+  "chunk_ms": 30,
+  "acg_frame_ms": 10,
+  "datasets": [
+    {
+      "name": "kws_dataset",
+      "raw_dir": "data/raw/kws_dataset",
+      "filename_pattern": "^c100-01-(\\d+)\\.wav$",
+      "positives": "list",
+      "positive_ids": [
+        0,
+        1,
+        7,
+        25,
+        31,
+        32,
+        35,
+        40,
+        101,
+        106,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        128
+      ],
+      "description": "挂测回采：21 条真实唤醒 + 371 条误唤醒回采负样本"
+    },
+    {
+      "name": "kws_dataset_1016_5",
+      "raw_dir": "data/raw/kws_dataset_1016_5",
+      "filename_pattern": "^c100-01-(\\d+)_raw\\.wav$",
+      "positives": "all",
+      "description": "纯唤醒语料：928 条全部为「小沐小沐」"
+    }
+  ],
+  "agc_root": "data/agc",
+  "conditions": {
+    "raw": {
+      "type": "raw",
+      "description": "A0 原始音频直接进 KWS"
+    },
+    "gain_p2": {
+      "type": "fixed_gain",
+      "gain_db": 2.0,
+      "description": "A1 原始 +2 dB 固定增益（对照：验证 AGC 收益是否只是音量变大）"
+    },
+    "agc_a2": {
+      "type": "agc2",
+      "description": "A2 WebRTC AGC2 温和配置，每条音频复位",
+      "params": {
+        "headroom_db": 8.0,
+        "max_gain_db": 6.0,
+        "initial_gain_db": 0.0,
+        "max_gain_change_db_per_second": 3.0,
+        "max_output_noise_level_dbfs": -50.0,
+        "fixed_gain_db": 0.0,
+        "high_pass": false,
+        "limiter": "always-on (AGC2 内置，不可单独关闭)"
+      }
+    },
+    "agc_a3": {
+      "type": "agc2",
+      "description": "A3 WebRTC AGC2 中等配置，每条音频复位",
+      "params": {
+        "headroom_db": 5.0,
+        "max_gain_db": 12.0,
+        "initial_gain_db": 0.0,
+        "max_gain_change_db_per_second": 6.0,
+        "max_output_noise_level_dbfs": -50.0,
+        "fixed_gain_db": 0.0,
+        "high_pass": false,
+        "limiter": "always-on (AGC2 内置，不可单独关闭)"
+      }
+    },
+    "agc_a2_cont": {
+      "type": "agc2",
+      "description": "A2 参数但整份数据共用一个 AGC 实例（模拟常开设备状态连续）",
+      "continuous": true,
+      "params": {
+        "headroom_db": 8.0,
+        "max_gain_db": 6.0,
+        "initial_gain_db": 0.0,
+        "max_gain_change_db_per_second": 3.0,
+        "max_output_noise_level_dbfs": -50.0,
+        "fixed_gain_db": 0.0,
+        "high_pass": false
+      }
+    },
+    "agc_a4": {
+      "type": "agc2",
+      "description": "A4（探索性）：A3 参数但收敛速率 20 dB/s。实测 A2/A3 在 3 s 远场片段上受 VAD 置信度 + 3/6 dB·s^-1 速率限制，增益只到 0~5 dB；该条件用于检验“AGC 动态增益真正起作用”时的上限",
+      "params": {
+        "headroom_db": 5.0,
+        "max_gain_db": 12.0,
+        "initial_gain_db": 0.0,
+        "max_gain_change_db_per_second": 20.0,
+        "max_output_noise_level_dbfs": -50.0,
+        "fixed_gain_db": 0.0,
+        "high_pass": false
+      }
+    },
+    "gain_p6": {
+      "type": "fixed_gain",
+      "gain_db": 6.0,
+      "description": "A1b 原始 +6 dB 固定增益（对照：AGC 连续状态收敛到 +6 dB 上限时，动态增益是否还有额外价值）"
+    }
+  },
+  "models": [
+    "sort",
+    "ctc",
+    "ctc_v23"
+  ],
+  "threshold_scan": {
+    "sort": [
+      0.5,
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.84,
+      0.9,
+      0.95
+    ],
+    "ctc": [
+      -2.0,
+      -1.5,
+      -1.0,
+      -0.5,
+      -0.25,
+      -0.1,
+      0.0,
+      0.1
+    ],
+    "ctc_v23": [
+      -2.0,
+      -1.5,
+      -1.0,
+      -0.5,
+      -0.25,
+      -0.1,
+      0.0,
+      0.1
+    ]
+  }
+}

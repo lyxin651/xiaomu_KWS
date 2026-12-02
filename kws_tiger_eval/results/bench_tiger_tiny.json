@@ -1,0 +1,25 @@
+{
+  "n_params": 102116,
+  "n_params_million": 0.1021,
+  "sample_rate": 16000,
+  "win": 640,
+  "stride": 160,
+  "num_sources": 2,
+  "receptive_context_sec": null,
+  "causal": false,
+  "weights_mb": 0.41,
+  "n_clips": 12,
+  "clip_sec": 3.0,
+  "torch_threads": 4,
+  "latency_ms_p50": 796.5,
+  "latency_ms_mean": 818.3,
+  "latency_ms_p95": 946.8,
+  "rtf_p50": 0.265,
+  "rtf_p95": 0.316,
+  "peak_rss_mb": 567.7,
+  "loadavg": [
+    100.79,
+    103.16,
+    104.14
+  ]
+}

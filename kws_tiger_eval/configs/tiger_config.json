@@ -1,0 +1,59 @@
+{
+  "experiment": "TIGER -> dual-path KWS -> OR fusion",
+  "note": "所有路径相对仓库根目录；TIGER 源码与权重不入库",
+  "sample_rate": 16000,
+  "chunk_ms": 30,
+  "tiger_repo": "third_party/TIGER",
+  "tiger_hf_models": {
+    "tiger_small": "JusperLee/TIGER-speech-small",
+    "tiger_tiny": "JusperLee/TIGER-speech-tiny"
+  },
+  "tiger_cache_dir": "models/tiger_cache",
+  "hf_endpoint": "https://hf-mirror.com",
+  "datasets": [
+    {
+      "name": "kws_dataset",
+      "raw_dir": "data/raw/kws_dataset",
+      "filename_pattern": "^c100-01-(\\d+)\\.wav$",
+      "positives": "list",
+      "positive_ids": [0, 1, 7, 25, 31, 32, 35, 40, 101, 106, 117, 118, 119,
+                       120, 121, 122, 123, 124, 125, 126, 128],
+      "description": "挂测回采：21 条真实唤醒 + 371 条误唤醒回采负样本"
+    },
+    {
+      "name": "kws_dataset_1016_5",
+      "raw_dir": "data/raw/kws_dataset_1016_5",
+      "filename_pattern": "^c100-01-(\\d+)_raw\\.wav$",
+      "positives": "all",
+      "description": "纯唤醒语料：928 条全部为「小沐小沐」"
+    }
+  ],
+  "separated_root": "data/tiger_separated",
+  "conditions": {
+    "raw": "T0 原始混合音频 → KWS",
+    "tiger_small": "T1/T2 TIGER-small 两路分别进 KWS",
+    "tiger_tiny": "T4 TIGER-tiny 两路分别进 KWS",
+    "tiger_small_or": "T3 TIGER-small 双路事件级 OR 融合",
+    "tiger_tiny_or": "T5 TIGER-tiny 双路事件级 OR 融合"
+  },
+  "models": ["sort", "ctc", "ctc_v23"],
+  "fusion": {
+    "cooldown_ms": 500,
+    "rule": "两路事件合并后按时间排序，相邻事件间隔 < cooldown_ms 视为同一次唤醒（保留最早一条，记录来源路）"
+  },
+  "controlled_set": {
+    "out_dir": "data/tiger_controlled",
+    "n_wake_plus_competing": 60,
+    "n_nowake_plus_competing": 30,
+    "n_wake_plus_noise": 30,
+    "sir_db": [-5, 0, 5],
+    "snr_db": [-5, 0, 5],
+    "seed": 20261202,
+    "note": "唤醒词素材来自 kws_dataset 正样本与 kws_dataset_1016_5；竞争说话人素材来自 kws_dataset 未触发负样本（同一采集域的他人说话）；环境噪声由负样本经 STFT 相位随机化生成（保留设备域频谱、去除可懂度）"
+  },
+  "threshold_scan": {
+    "sort": [0.5, 0.6, 0.65, 0.7, 0.75, 0.8, 0.84, 0.88, 0.9, 0.92, 0.95],
+    "ctc": [-3.0, -2.5, -2.0, -1.5, -1.0, -0.75, -0.5, -0.25, -0.1, 0.0, 0.25, 0.5, 1.0, 1.5],
+    "ctc_v23": [-3.0, -2.5, -2.0, -1.5, -1.0, -0.75, -0.5, -0.25, -0.1, 0.0, 0.25, 0.5, 1.0, 1.5]
+  }
+}
