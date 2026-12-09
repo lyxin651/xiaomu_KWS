@@ -55,7 +55,8 @@
     "SpeexDSP-NS",
     "OMLSA-IMCRA",
     "Wiener-Filter",
-    "TSDCA-BA"
+    "TSDCA-BA",
+    "SingleChannel-SE"
   ],
   "models": [
     "sort",

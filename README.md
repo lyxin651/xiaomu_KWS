@@ -54,10 +54,10 @@
 - 阈值降到 −2.0 也只有 911/928，16 条彻底不触发；+2/+4 dB 与逐条 RMS 匹配分别恢复到 898/906/900，仍低于 926，说明约一半损失是频谱失真。
 - 完整报告见 [`kws_pure_wakeup_eval/reports/report.md`](kws_pure_wakeup_eval/reports/report.md)。
 
-## 第四阶段：14 种语音增强算法对三类 KWS 模型的影响（服务器侧 59,400 次推理）
+## 第四阶段：15 种语音增强算法对三类 KWS 模型的影响（服务器侧 63,360 次推理）
 
 在 `kws_dataset`（21 正 + 371 负）与 `kws_dataset_1016_5`（928 条全正）上，
-用 SORT、CTC-e7-int8、CTC-v23-int8 分别评测原始音频和 14 种增强输出（30 ms chunk，逐样本复位）。
+用 SORT、CTC-e7-int8、CTC-v23-int8 分别评测原始音频和 15 种增强输出（30 ms chunk，逐样本复位）。
 三个模型：`kws_cmvn_g1_e100.onnx`（阈值 0.84）、`kws_ctc_v2verifier_e7_int8.onnx`、
 `kws_ctc_v23_int8.onnx`（后两者阈值 −0.10，结构/vocab 相同、权重不同）。
 
@@ -68,6 +68,7 @@
 | CTC-e7 / 最优工作点 | **SpeexDSP-NS** 71.43% / 0.54%，纯唤醒集 96.44% |
 | CTC-e7 / 零误触发 | GTCRN-DNS3、CoFi-Lite 等 0.27%，但召回仅 47.62% |
 | CTC-v23 / 最优 | **OMLSA-IMCRA** 42.86% / 0.27%（原始 28.57% / 0.27%），纯唤醒 99.68% |
+| 新算法 SingleChannel-SE | SORT 33.33%/16.71%、e7 47.62%/0.54%、v23 19.05%/0.00%；纯唤醒 97.31% / 89.87% / 97.95% |
 | 灾难性算法 | FSPEN（SORT 4.31% / e7 2.80% / v23 1.51%）、LiSenNet、FastEnhancer_T |
 
 - 没有任何一个算法能同时做到"召回不降 + 误触发大降 + 纯唤醒集几乎无损"；
@@ -76,7 +77,7 @@
   同一增强在 v23 上的收益与 e7 常相反（SpeexDSP-NS 在 e7 提召回、在 v23 反而降 4.76 pp）。
 - 本轮修正了三个算法（`WebRTC-NS`→`webrtc_ns_fixed`、`Wiener-Filter`→`wiener_tuned`、
   `TSDCA-BA`→`tsdca_ba_fixed`）：旧结果因断点续跑被跳过而停留在旧音频上，已用 `--no-resume` 强制重算。
-- 完整四张表（TP/FN/FP/TN/Recall/误触发率）、Δ、McNemar p 值与逐样本 ID 见
+- 完整六张表（TP/FN/FP/TN/Recall/误触发率）、Δ、McNemar p 值与逐样本 ID 见
   [`kws_enhancer_comparison/README.md`](kws_enhancer_comparison/README.md)。
 
 ## 目录结构

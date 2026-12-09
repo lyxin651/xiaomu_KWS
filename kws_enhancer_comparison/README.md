@@ -1,7 +1,7 @@
-# 第四阶段：14 种语音增强算法对三类 KWS 模型的影响
+# 第四阶段：15 种语音增强算法对三类 KWS 模型的影响
 
 在不训练模型、不修改权重、不调整增强算法的前提下，把同一批音频分别送入三个已部署 KWS，
-比较**原始音频**与**14 种语音增强算法输出**，量化"增强是否降低误唤醒、是否损失真实唤醒"。
+比较**原始音频**与**15 种语音增强算法输出**，量化"增强是否降低误唤醒、是否损失真实唤醒"。
 
 - 模型：
   - `SORT`：`kws_cmvn_g1_e100.onnx`，阈值 0.84，连续 3 帧 + 500 ms 冷却
@@ -9,7 +9,7 @@
   - `CTC-v23-int8`：`kws_ctc_v23_int8.onnx`，架构与 vocab 同 e7，权重为新版本，阈值 −0.10
 - 数据集：`kws_dataset`（392 条挂测回采 = 21 真实唤醒 + 371 误唤醒）、
   `kws_dataset_1016_5`（928 条纯唤醒，全部为「小沐小沐」）
-- 规模：15 个条件（raw + 14 增强）× 3 模型 × (392 + 928) = **59,400 次推理，0 错误**
+- 规模：16 个条件（raw + 15 增强）× 3 模型 × (392 + 928) = **63,360 次推理，0 错误**
 - 口径：16 kHz、30 ms chunk、每条音频新建 detector（init cache / fbank / matcher / cooldown 全复位）
 
 ## 增强算法与数据来源
@@ -30,6 +30,7 @@
 | `OMLSA-IMCRA` | OMLSA + IMCRA | `se_outputs/omlsa_imcra` |
 | `Wiener-Filter` | Wiener 滤波（调参版） | `se_outputs/wiener_tuned` |
 | `TSDCA-BA` | TSDCA-BA（修正版） | `se_outputs/tsdca_ba_fixed` |
+| `SingleChannel-SE` | 单通道语音增强（新增） | `se_outputs/single_channel_se` |
 
 数据侧为软链接，未复制音频：`data/enhanced/<方法>/{kws_dataset,kws_dataset_1016_5}` 分别指向
 `<来源>/kws_dataset/audio`（392 条）与 `<来源>/audio`（928 条）。
@@ -53,6 +54,7 @@
 | SORT | OMLSA-IMCRA | 11 | 10 | 47 | 324 | 52.38% | 12.67% |
 | SORT | Wiener-Filter | 7 | 14 | 67 | 304 | 33.33% | 18.06% |
 | SORT | TSDCA-BA | 1 | 20 | 4 | 367 | 4.76% | 1.08% |
+| SORT | SingleChannel-SE | 7 | 14 | 62 | 309 | 33.33% | 16.71% |
 | CTC | 原始 | 14 | 7 | 14 | 357 | 66.67% | 3.77% |
 | CTC | FastEnhancer_T | 0 | 21 | 0 | 371 | 0.00% | 0.00% |
 | CTC | RNNoise | 2 | 19 | 1 | 370 | 9.52% | 0.27% |
@@ -68,6 +70,7 @@
 | CTC | OMLSA-IMCRA | 11 | 10 | 4 | 367 | 52.38% | 1.08% |
 | CTC | Wiener-Filter | 7 | 14 | 2 | 369 | 33.33% | 0.54% |
 | CTC | TSDCA-BA | 1 | 20 | 1 | 370 | 4.76% | 0.27% |
+| CTC | SingleChannel-SE | 10 | 11 | 2 | 369 | 47.62% | 0.54% |
 
 ΔRecall / ΔFP、McNemar p 值与逐样本恢复/漏检 ID 见 [`results/report.md`](results/report.md)。
 
@@ -90,6 +93,7 @@
 | SORT | OMLSA-IMCRA | 916 | 12 | 98.71% | −0.43 pp |
 | SORT | Wiener-Filter | 904 | 24 | 97.41% | −1.73 pp |
 | SORT | TSDCA-BA | 899 | 29 | 96.88% | −2.26 pp |
+| SORT | SingleChannel-SE | 903 | 25 | 97.31% | −1.83 pp |
 | CTC | 原始 | 926 | 2 | 99.78% | — |
 | CTC | FastEnhancer_T | 231 | 697 | 24.89% | −74.89 pp |
 | CTC | RNNoise | 907 | 21 | 97.74% | −2.04 pp |
@@ -105,6 +109,7 @@
 | CTC | OMLSA-IMCRA | 900 | 28 | 96.98% | −2.80 pp |
 | CTC | Wiener-Filter | 804 | 124 | 86.64% | −13.14 pp |
 | CTC | TSDCA-BA | 701 | 227 | 75.54% | −24.24 pp |
+| CTC | SingleChannel-SE | 834 | 94 | 89.87% | −9.91 pp |
 
 纯唤醒集没有负样本，误触发率不适用；该表只衡量增强对召回的影响。
 
@@ -127,6 +132,7 @@
 | **OMLSA-IMCRA** | **9** | 12 | 1 | 370 | **42.86%** | 0.27% |
 | Wiener-Filter | 4 | 17 | 0 | 371 | 19.05% | 0.00% |
 | TSDCA-BA | 0 | 21 | 0 | 371 | 0.00% | 0.00% |
+| SingleChannel-SE | 4 | 17 | 0 | 371 | 19.05% | 0.00% |
 
 ## 结果 D：CTC-v23-int8 / kws_dataset_1016_5（928 条全正样本）
 
@@ -147,10 +153,11 @@
 | OMLSA-IMCRA | 925 | 3 | 99.68% | −0.32 pp |
 | Wiener-Filter | 908 | 20 | 97.84% | −2.16 pp |
 | TSDCA-BA | 671 | 257 | 72.31% | −27.69 pp |
+| SingleChannel-SE | 909 | 19 | 97.95% | −2.05 pp |
 
 ## 主要发现
 
-1. **误唤醒与召回此消彼长**：14 种算法里没有一个能在 kws_dataset 上同时做到
+1. **误唤醒与召回此消彼长**：15 种算法里没有一个能在 kws_dataset 上同时做到
    "召回不低于原始 + 误触发大幅下降 + 纯唤醒集召回几乎不掉"。
 2. **SORT 最稳的是 GTCRN-DNS3**：召回 33.33%（与原始持平），误触发 27.49%→9.16%（−2/3），
    纯唤醒集 99.25%（+1 条），是唯一"零召回代价"的降误触发方案。
@@ -172,6 +179,10 @@
    在 v23 上反而降到 23.81%（−4.76 pp）、纯唤醒集 −2.91 pp；
    WebRTC-NS 在 v23 上则是"召回不变 + 误触发清零"，与 e7 上的表现相反。
 
+10. **新算法 SingleChannel-SE 偏保守**：SORT 召回不变（33.33%）、误触发 27.49%→16.71%；
+    CTC-e7 47.62%/0.54%（召回 −19.05 pp）、CTC-v23 19.05%/0.00%（−9.52 pp）；
+    纯唤醒集 97.31%/89.87%/97.95%，其中 e7 掉 9.91 pp，是"抑误唤醒换召回"的典型，不适合作为 e7 的前置。
+
 ## 修正记录（重要）
 
 1. 旧版本的 `WebRTC-NS` / `Wiener-Filter` / `TSDCA-BA` 结果产生于 11-24 20:18–23:50，
@@ -186,7 +197,7 @@
 
 ```text
 kws_enhancer_comparison/
-├── config.json               # 数据集 / 正样本 ID / 15 个条件 / 模型
+├── config.json               # 数据集 / 正样本 ID / 16 个条件 / 模型
 ├── scripts/
 │   ├── evaluate_kws.py       # 核心推理：复用部署包类，30 ms chunk，逐样本复位
 │   ├── run_matrix.py         # 条件 × 数据集 × 模型 循环 + 断点续跑 + --dry-run
@@ -198,7 +209,7 @@ kws_enhancer_comparison/
     ├── report.md             # 汇总报告（含 Δ、p 值、逐样本 ID）
     ├── summary.json          # 机器可读指标
     ├── paired_samples.csv    # 原始 vs 各增强 逐样本配对
-    ├── kws_dataset/*.csv     # 45 份逐条结果（15 条件 × 3 模型）
+    ├── kws_dataset/*.csv     # 48 份逐条结果（16 条件 × 3 模型）
     └── kws_dataset_1016_5/*.csv
 ```
 
